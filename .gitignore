@@ -1,0 +1,17 @@
+# Generated at runtime
+data/
+*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Temp test files
+test-song.mp3
+test-smoke.js

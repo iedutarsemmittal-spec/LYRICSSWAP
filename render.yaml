@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: lyric-swap
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: PORT
+        value: 8787
+      - key: DATA_DIR
+        value: /tmp/lyricswap-data
+    healthCheckPath: /api/health

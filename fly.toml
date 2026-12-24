@@ -1,0 +1,25 @@
+app = "lyric-swap"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+  build-args = { INSTALL_DEMUCS = "0" }
+
+[env]
+  PORT = "8787"
+  DATA_DIR = "/data"
+
+[http_service]
+  internal_port = 8787
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[mounts]]
+  source = "lyricswap_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "2gb"

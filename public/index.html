@@ -1,0 +1,143 @@
+﻿<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>LyricSwap — Lyrics badlo, gaana wahi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M9 18V5l10-2v13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="7" cy="18" r="2" fill="currentColor"/><circle cx="17" cy="16" r="2" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <p class="eyebrow">AI lyric re-sing prototype</p>
+          <h1>LyricSwap</h1>
+        </div>
+      </div>
+      <p class="tag">Gaana wahi. Lyrics aapke.</p>
+    </header>
+
+    <main class="grid">
+      <section class="panel">
+        <div class="step-head"><span class="num">1</span><div><h2>Song daalein</h2><p>Audio/video file upload karein. App duration aur timing detect karega.</p></div></div>
+        <label class="drop" id="dropZone">
+          <input id="songInput" type="file" accept="audio/*,video/*" hidden />
+          <div class="drop-icon">♪</div>
+          <div class="drop-text">
+            <strong id="fileLabel">Song choose karein</strong>
+            <span id="fileMeta">MP3, WAV, MP4…</span>
+          </div>
+          <span class="btn btn-ghost">Browse</span>
+        </label>
+        <div class="row">
+          <button class="btn btn-primary" id="uploadBtn">Upload & analyze</button>
+          <span class="status" id="uploadStatus">Ready</span>
+        </div>
+        <audio id="player" controls class="player" preload="metadata"></audio>
+      </section>
+
+      <section class="panel">
+        <div class="step-head"><span class="num">2</span><div><h2>Naye lyrics</h2><p>Lyrics paste karein ya AI se idea lein. Phir app unhe song timing par fit karega.</p></div></div>
+        <div class="field">
+          <label for="topicInput">AI lyrics prompt (optional)</label>
+          <div class="row">
+            <input id="topicInput" class="input" placeholder="Jaise: dosti par happy rap, Hinglish" />
+            <button class="btn btn-ghost" id="aiDraftBtn" type="button">AI draft</button>
+          </div>
+          <p class="hint">Ye demo local draft banata hai. Production me isse apne LLM API (OpenAI/Gemini etc.) se jod dein.</p>
+        </div>
+        <div class="field">
+          <label for="lyricsInput">Naye lyrics</label>
+          <textarea id="lyricsInput" class="input textarea" placeholder="Har line ek nayi lyric line...&#10;Line 2...&#10;Line 3..."></textarea>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" id="fitBtn">Lyrics fit karo</button>
+          <span class="status" id="fitStatus">Song upload ke baad fit karein</span>
+        </div>
+      </section>
+
+      <section class="panel panel-wide">
+        <div class="step-head"><span class="num">3</span><div><h2>Timing editor (auto-fit)</h2><p>App ne lines ko timing de di. Aap start/end seconds edit karke perfect match kar sakte hain.</p></div></div>
+        <div class="timing-meta" id="timingMeta">Abhi koi fitted lyrics nahi.</div>
+        <div class="table-wrap">
+          <table class="timing-table">
+            <thead><tr><th>#</th><th>Start (s)</th><th>End (s)</th><th>Lyric line</th><th></th></tr></thead>
+            <tbody id="timingBody">
+              <tr class="empty-row"><td colspan="5">Fit karne ke baad lines yahan dikhenge.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <button class="btn btn-ghost" id="addLineBtn" type="button">+ Line add</button>
+          <button class="btn btn-ghost" id="saveTimingBtn" type="button">Timing save</button>
+          <span class="status" id="timingStatus"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="step-head"><span class="num">4</span><div><h2>Awaaz mode</h2><p>Original singer jaisi awaaz ke liye voice model connect karna hota hai. Demo me safe options diye hain.</p></div></div>
+        <div class="voice-options">
+          <label class="voice-card"><input type="radio" name="voiceMode" value="original_singer_clone" checked />
+            <div><strong>Original singer jaisi (production)</strong><span>Reference vocal + voice conversion model (RVC/So-VITS/OpenVoice API). Is prototype me hook ready hai; real model connect karna hoga.</span></div>
+          </label>
+          <label class="voice-card"><input type="radio" name="voiceMode" value="demo_tts" />
+            <div><strong>Demo TTS awaaz</strong><span>Turant test ke liye Windows TTS guide vocal. Singer-jaisi nahi, par flow test ho jayega.</span></div>
+          </label>
+          <label class="voice-card"><input type="radio" name="voiceMode" value="upload_guide" />
+            <div><strong>Apni guide vocal upload (recommended)</strong><span>Aap/gaayak nayi lyrics gaayein, app use instrumental ke saath mix kare. Best legal/practical option.</span></div>
+          </label>
+        </div>
+        <div class="field">
+          <label for="refInput">Singer/reference voice sample (optional, 10-30 sec)</label>
+          <input id="refInput" class="input" type="file" accept="audio/*" />
+          <p class="hint">Sirf apni ya licensed awaaz use karein. Real singer ki awaaz clone karne se pehle permission zaroori hai.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="step-head"><span class="num">5</span><div><h2>Generate & preview</h2><p>App instrumental/vocals handle karega, lyrics timing save karega aur preview banayega.</p></div></div>
+        <div class="row">
+          <button class="btn btn-primary" id="generateBtn">Generate preview</button>
+          <span class="status" id="genStatus">Waiting</span>
+        </div>
+        <div class="output" id="outputBox">
+          <p class="muted">Output yahan dikhega.</p>
+        </div>
+      </section>
+    </main>
+
+    <section class="panel notes-panel">
+      <div class="step-head"><span class="num">i</span><div><h2>Kaise kaam karta hai</h2><p>Ye ek working prototype hai: upload + auto-fit + timing edit + preview. “Original singer jaisi awaaz” ke liye voice-conversion model backend me plug hota hai.</p></div></div>
+      <div class="notes-grid">
+        <div class="note"><strong>1. Separate</strong><span>Demucs (agar installed ho) song se vocals/instrumental alag karta hai.</span></div>
+        <div class="note"><strong>2. Fit</strong><span>Lyrics ko duration/segments ke hisaab se time milta hai; aap edit kar sakte hain.</span></div>
+        <div class="note"><strong>3. Sing/Convert</strong><span>Production: naya vocal + voice conversion = singer-like result. Demo: TTS/guide flow.</span></div>
+        <div class="note"><strong>4. Mix</strong><span>Naya vocal instrumental ke saath mix, preview video + VTT/SRT export.</span></div>
+      </div>
+    </section>
+
+    <footer class="footer">LyricSwap local prototype • Mobile-friendly web app • Real singer-voice cloning ke liye permission aur model integration zaroori.</footer>
+  </div>
+  <script src="/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
